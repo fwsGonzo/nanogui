@@ -1015,8 +1015,21 @@ void Screen::update_focus(Widget *widget) {
 void Screen::dispose_window(Window *window) {
     if (std::find(m_focus_path.begin(), m_focus_path.end(), window) != m_focus_path.end())
         m_focus_path.clear();
-    if (m_drag_widget == window)
-        m_drag_widget = nullptr;
+    for (const Widget *w = m_drag_widget; w != nullptr; w = w->parent()) {
+        if (w == window) {
+            m_drag_widget = nullptr;
+            m_drag_active = false;
+            break;
+        }
+    }
+    if (m_pan_widget != nullptr) {
+        for (const Widget *w = m_pan_widget; w != nullptr; w = w->parent()) {
+            if (w == window) {
+                end_pan();
+                break;
+            }
+        }
+    }
     remove_child(window);
 }
 
